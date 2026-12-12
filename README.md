@@ -11,7 +11,8 @@ register, and a last-key register.
 
 ```
 game/   6502 assembly sources
-run/    runner: build.py, run.sh, bundled assembler+simulator
+run/    runner: build.py, run.sh (Linux/macOS), run.bat (Windows),
+        bundled assembler+simulator
 ```
 
 ## Projects
@@ -38,10 +39,12 @@ delay:
 ## Requirements
 
 - `python3`
-- Google Chrome or Chromium (`--headless --screenshot`)
-- `bash`
+- Google Chrome or Chromium (`--headless --screenshot`); on Windows, Edge works too
+- `bash` (Linux/macOS only — Windows uses `cmd` via `run.bat`)
 
 ## Run
+
+### Linux / macOS
 
 ```bash
 cd run
@@ -53,10 +56,33 @@ cd run
 ./run.sh --live ../game/snake6502_auto.asm
 ```
 
-`run.sh` prints the path of the screenshot it wrote. Full form:
+### Windows
+
+```bat
+cd run
+
+:: assemble + run headlessly, write a screenshot
+run.bat ..\game\snake6502_auto.asm
+
+:: open it in your browser and play it (no demo keys injected)
+run.bat --live ..\game\snake6502_auto.asm
+```
+
+`run.bat` probes for Python as `py -3`, then `python3`, then `python`, and finds
+Chrome or Edge in the usual install paths. Quote the keys argument — cmd splits
+an unquoted one on commas (PowerShell drops the quotes you type):
+
+```bat
+run.bat ..\game\snake6502.asm "[[1600,13],[2600,119],[5000,97]]" 14000
+```
+
+Both runners print the path of the screenshot they wrote. Full form:
 
 ```bash
 ./run.sh <file.asm> ['[[ms,keycode],...]'] [virtual-time-budget-ms]
+```
+```bat
+run.bat <file.asm> ["[[ms,keycode],...]"] [virtual-time-budget-ms]
 ```
 
 Keycodes for the scripted demo keys:
@@ -73,15 +99,19 @@ Example — play the manual game with a scripted opening:
 ```bash
 ./run.sh ../game/snake6502.asm '[[1600,13],[2600,119],[5000,97],[8000,115]]' 14000
 ```
+```bat
+run.bat ..\game\snake6502.asm "[[1600,13],[2600,119],[5000,97],[8000,115]]" 14000
+```
 
-Add a project by dropping a `.asm` file in `game/` and pointing `run.sh` at it.
+Add a project by dropping a `.asm` file in `game/` and pointing `run.sh` or
+`run.bat` at it.
 
 ## How the runner works
 
 `build.py` embeds the assembly source into a single HTML page that loads the
 bundled simulator, auto-clicks **Assemble** / **Run**, and injects the scripted
-keycodes on a timer. `run.sh` opens that page in headless Chrome with
-`--virtual-time-budget`, which fast-forwards the simulator's timers, then takes a
+keycodes on a timer. `run.sh` / `run.bat` open that page in headless Chrome with
+`--virtual-time-budget`, which fast-forwards the simulator's timers, then take a
 screenshot.
 
 The budget is the knob for "how long the program gets to run": the simulator
